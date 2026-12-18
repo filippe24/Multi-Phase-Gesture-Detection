@@ -18,6 +18,7 @@ import torch.nn.functional as F
 from torch.utils.tensorboard import SummaryWriter
 import Levenshtein as lev
 from sklearn.metrics import precision_recall_fscore_support
+from tqdm import tqdm
 
 from .. import utils
 from .. import loss
@@ -29,7 +30,8 @@ class Processor():
     """
     def __init__(self, arg):
         super().__init__()
-        arg.log_base_path = "/home/atuin/b105dc/data/work/iburenko/logs/gcn"
+        os.makedirs(os.path.join(arg.log_base_path, "save_models"), exist_ok=True)
+        os.makedirs(os.path.join(arg.log_base_path, "results"), exist_ok=True)
         arg.model_saved_name = os.path.join(
             arg.log_base_path,
             "save_models",
@@ -263,6 +265,7 @@ class Processor():
                 else:
                     self.print_log('Can Not Remove Weights: {}.'.format(w))
             if self.arg.pretrained and self.arg.pretrained_model == 'SLR':
+                self.model.load_state_dict(weights, strict=False)
                 if self.arg.loss_function == 'BCEWithLogitsLoss':
                     self.loss = nn.BCEWithLogitsLoss(pos_weight=self.pos_weight)
                     if self.this_device.type == 'cpu':
@@ -320,7 +323,7 @@ class Processor():
             self.model.cuda()
 
         if type(self.arg.device) is list:
-            if len(self.arg.device) > 1:
+            if len(self.arg.device) > 1 and torch.cuda.device_count() > 1:
                 self.model = nn.DataParallel(
                     self.model,
                     device_ids=self.arg.device,
@@ -353,7 +356,7 @@ class Processor():
             raise ValueError()
 
         self.lr_scheduler = ReduceLROnPlateau(self.optimizer, mode='min', factor=0.1,
-                                              patience=10, verbose=True,
+                                              patience=10,
                                               threshold=1e-4, threshold_mode='rel',
                                               cooldown=0)
 
@@ -412,7 +415,7 @@ class Processor():
         loss_value = []
         self.record_time()
         timer = dict(dataloader=0.001, model=0.001, statistics=0.001)
-        process = loader
+        process = tqdm(loader, desc=f"Epoch {epoch + 1}/{self.arg.num_epoch}")
         predict = []
         true = []
         MED_distances = []

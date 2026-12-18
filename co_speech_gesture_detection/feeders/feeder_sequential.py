@@ -3,7 +3,7 @@ import pickle
 import torch
 from torch.utils.data import Dataset
 import random
-import tools
+from . import tools
 
 mediapipe_flip_index = np.concatenate(([0,2,1,4,3,6,5], [28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48], [7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26, 27], ), axis=0) 
 
@@ -92,7 +92,7 @@ class Feeder(Dataset):
 
     def get_mean_map(self):
         data = self.data
-        N, S, C, T, V, M = data.shape # --> N, S, C, T, V, M , so we need to reshape it to N * S, C, T, V, M
+        N, S, C, T, V, M = data.shape if data.ndim == 6 else (*data.shape, 1) # --> N, S, C, T, V, M , so we need to reshape it to N * S, C, T, V, M
         data = data.reshape((N * S, C, T, V, M))
         self.mean_map = data.mean(axis=2, keepdims=True).mean(axis=4, keepdims=True).mean(axis=0)
         self.std_map = data.transpose((0, 2, 4, 1, 3)).reshape((N * S* T * M, C * V)).std(axis=0).reshape((C, 1, V, 1))
@@ -107,10 +107,10 @@ class Feeder(Dataset):
     def __getitem__(self, index):
         data_numpy = self.data[index]
         labels = self.label[index]
-        lengths = self.lengths[index]
+        lengths = int(self.lengths[index])
         labels = np.array([self.labels_dict[l.split('_')[4].rstrip()] for l in labels])
         # data: S N C V T M. first convert the data into SN C V T M
-        data_numpy = np.array(data_numpy)
+        data_numpy = np.array(data_numpy) if data_numpy.ndim == 5 else np.expand_dims(np.array(data_numpy), axis=-1)
         S, C, V, T, M = data_numpy.shape
         # real labels 
         actual_label = [l.split('_')[4] for l in self.label[index]]

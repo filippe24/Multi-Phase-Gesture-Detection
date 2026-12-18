@@ -323,7 +323,7 @@ def generate_data_sw(
             data[t + i*time_offset : t + (history+i)*time_offset : time_offset, ...]
             for i in range(num_frames)
         ])
-        arr = rearrange(arr, 'f t k d -> t d f k')
+        arr = rearrange(arr, 'f t k d -> t d f k 1')
         all_speakers_fps[current_ind] = arr
         percentages = list()
         statuses = list()
@@ -382,12 +382,12 @@ def gendata(all_data, label_path, out_path, history=40, part='train', config='27
     data_dict = load_data(pairs, speakers, config)
     pair_speaker = get_part_pair_speaker(all_data)
     total_num_samples = get_data_size(data_dict, pair_speaker, history, time_offset, num_frames)
-    all_speakers_fps = np.zeros((total_num_samples, history, 3, num_frames, int(config)))
-    sequences_lengths = history*np.ones(total_num_samples)
+    all_speakers_fps = np.zeros((total_num_samples, history, 3, num_frames, int(config), 1), dtype=np.float32)
+    sequences_lengths = history*np.ones(total_num_samples, dtype=np.int64)
     # all_sample_names = np.chararray((total_num_samples, history), itemsize=22)
     # sequences_labels = np.chararray((total_num_samples, history), itemsize=47)
-    all_sample_names = np.empty((total_num_samples, history, 22), dtype=np.bytes_)
-    sequences_labels = np.empty((total_num_samples, history, 47), dtype=np.bytes_)
+    all_sample_names = np.full((total_num_samples, history), '', dtype='U22')
+    sequences_labels = np.full((total_num_samples, history), '', dtype='U47')
 
     all_pair_speaker_referent = []
     current_ind = 0
@@ -417,10 +417,9 @@ def gendata(all_data, label_path, out_path, history=40, part='train', config='27
             history=history
         )
         all_speakers_fps, sequences_lengths, all_sample_names, sequences_labels, _, current_ind = ret_val
-        break
 
     c = Counter()
-    for label in sequences_labels.decode():
+    for label in sequences_labels:
         c.update([elem.split('_')[-1] for elem in label])
 
     overhead = c[''] // history

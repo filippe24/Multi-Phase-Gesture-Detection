@@ -2,11 +2,13 @@ import torch
 import torch.nn as nn
 import numpy as np
 import math
+from .. import graph
 from .dropSke import DropBlock_Ske
 from .dropT import DropBlockT_1d
 
 
 def import_class(name):
+    return graph.sign_27.Graph
     components = name.split('.')
     mod = __import__(components[0])
     for comp in components[1:]:

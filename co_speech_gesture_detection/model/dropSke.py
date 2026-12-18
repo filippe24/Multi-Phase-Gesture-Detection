@@ -24,7 +24,7 @@ class DropBlock_Ske(nn.Module):
             gamma = (1. - self.keep_prob) / (1 + 1.92)
         elif self.num_point == 20:  # Kinect V1
             gamma = (1. - self.keep_prob) / (1 + 1.9)
-        elif self.num_point == 49:  # mediaPipe hand skeleton
+        elif self.num_point == 49 or self.num_point == 27:  # mediaPipe / MMPose hand skeleton
             gamma = (1. - self.keep_prob) / (1 + 1.9)
         else:
             gamma = (1. - self.keep_prob) / (1 + 1.92)

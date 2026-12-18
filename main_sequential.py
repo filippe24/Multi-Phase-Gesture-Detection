@@ -100,7 +100,7 @@ if __name__ == '__main__':
     # save output_dict to pickle file
     output_dict_path = os.path.join(
         arg.log_base_path, 
-        'results/{arg.Experiment_name}'
+        f'results/{arg.Experiment_name}'
         '_trained_gesture_vs_not_output_dict_distr_shift.pkl'
         )
     with open(output_dict_path, 'wb') as f:

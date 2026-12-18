@@ -1,4 +1,5 @@
 import argparse
+import os
 
 
 def str2bool(v):
@@ -20,8 +21,8 @@ def get_parser():
         )
     parser.add_argument(
         "--log-base-path", 
-        default="./",
-        required=True
+        default="./logs",
+        required=False
         )
     parser.add_argument('-model_saved_name', default='')
     parser.add_argument('-Experiment_name', default='')
@@ -94,7 +95,7 @@ def get_parser():
     parser.add_argument(
         '--num-worker',
         type=int,
-        default=32,
+        default=0 if os.name == 'nt' else 32,
         help='the number of worker for data loader'
     )
     parser.add_argument(

@@ -1,0 +1,43 @@
+[project]
+name = "multi-phase-gesture-detection"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "filippe24", email = "jovanealberto@hotmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "einops>=0.8.2",
+    "kornia>=0.8.3",
+    "levenshtein>=0.27.5",
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.4",
+    "opencv-python>=5.0.0.93",
+    "pandas>=3.0.6",
+    "pympi-ling>=1.71",
+    "pytorch-crf>=0.7.2",
+    "pyyaml>=6.0.3",
+    "scikit-learn>=1.9.1",
+    "scipy>=1.18.1",
+    "tensorboard>=2.21.0",
+    "torch>=2.14.1",
+    "torchvision>=0.29.1",
+    "tqdm>=4.70.1",
+]
+
+[project.scripts]
+multi-phase-gesture-detection = "multi_phase_gesture_detection:main"
+
+[build-system]
+requires = ["uv_build>=0.12.14,<0.13.0"]
+build-backend = "uv_build"
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu130" }]
+torchvision = [{ index = "pytorch-cu130" }]

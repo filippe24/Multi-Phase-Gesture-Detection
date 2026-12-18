@@ -5,9 +5,9 @@ import warnings
 import torch
 import torch.nn as nn
 
-from kornia.core import Tensor
+from torch import Tensor
 from kornia.core.check import KORNIA_CHECK, KORNIA_CHECK_IS_TENSOR, KORNIA_CHECK_SHAPE
-from kornia.utils.one_hot import one_hot
+from torch.nn.functional import one_hot
 
 # based on:
 # https://github.com/zhezh/focalloss/blob/master/focalloss.py

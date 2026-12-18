@@ -66,11 +66,11 @@ base_lr: 0.1
 step: [50]
 
 # training
-device: [0, 1]
+device: [0]
 keep_rate: 0.9
 only_train_epoch: 1
-batch_size: 64
-test_batch_size: 64
+batch_size: 16
+test_batch_size: 16
 num_epoch: 80
 nesterov: True
 warm_up_epoch: 20
